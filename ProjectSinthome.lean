@@ -1,0 +1,16 @@
+module
+
+public import ProjectSinthome.EGAI.PrimeSpectrum
+public import ProjectSinthome.EGAI.PrimeSpectrum.ContinuousFunctions
+public import ProjectSinthome.EGAI.PrimeSpectrum.Valuation
+public import ProjectSinthome.EGAI.SpectrumFunctor
+public import ProjectSinthome.EGAI.AssociatedSheaf
+public import ProjectSinthome.EGAI.AssociatedSheaf.Exact
+public import ProjectSinthome.EGAI.AssociatedSheaf.Stalks
+public import ProjectSinthome.EGAI.AssociatedSheaf.Subobjects
+public import ProjectSinthome.EGAI.AssociatedSheaf.Tensor
+public import ProjectSinthome.EGAI.OpenGluing
+public import ProjectSinthome.EGAI.CoherentModules
+public import ProjectSinthome.EGAI.QuasicoherentFunctoriality
+public import ProjectSinthome.EGAI.AssociatedSheaf.Restriction
+public import ProjectSinthome.EGAI.AffineMorphisms

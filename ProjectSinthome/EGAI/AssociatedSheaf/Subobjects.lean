@@ -3,6 +3,9 @@ module
 public import ProjectSinthome.EGAI.AssociatedSheaf.Exact
 public import Mathlib.CategoryTheory.Subobject.Lattice
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Mathlib.Algebra.Category.ModuleCat.Images
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.LinearAlgebra.TensorProduct.Map
 
 /-! Sums and intersections of affine associated subsheaves in EGA I.1.3.10. -/
 
@@ -93,5 +96,47 @@ theorem tildeSubobject_sup (S T : Subobject M) :
       erw [coprod.inr_desc]
   rw [← he]
   exact (imageSubobject_iso_comp e.hom _).symm
+
+section IdealAction
+
+open scoped TensorProduct
+
+variable {R : CommRingCat.{u}} (I : Ideal R) (M : ModuleCat R)
+
+/-- Multiplication by an ideal on a module, as a map from the tensor product. -/
+@[expose]
+noncomputable def idealActionMap :
+    ModuleCat.of R (I ⊗[R] M) ⟶ M :=
+  ModuleCat.ofHom ((TensorProduct.lid R M).toLinearMap ∘ₗ I.subtype.rTensor M)
+
+@[simp]
+theorem idealActionMap_tmul (r : I) (m : M) :
+    idealActionMap I M (r ⊗ₜ[R] m) = (r : R) • m := rfl
+
+/-- The ideal product of a module is the image of the ideal action map. -/
+theorem range_idealActionMap :
+    LinearMap.range (idealActionMap I M).hom = I • (⊤ : Submodule R M) := by
+  apply le_antisymm
+  · rintro _ ⟨x, rfl⟩
+    induction x using TensorProduct.inductionOn with
+    | tmul r m => exact Submodule.smul_mem_smul r.property Submodule.mem_top
+    | add x y hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
+  · apply Submodule.smul_le.mpr
+    intro r hr m _
+    exact ⟨(⟨r, hr⟩ : I) ⊗ₜ[R] m, rfl⟩
+
+/-- The sheaf associated to the ideal product is the image of the associated
+ideal action map. -/
+noncomputable def tildeIdealActionImageIso :
+    tilde (ModuleCat.of R (↥(I • (⊤ : Submodule R M) : Submodule R M))) ≅
+      image (tilde.map (idealActionMap I M)) := by
+  let f := idealActionMap I M
+  have h := range_idealActionMap I M
+  let e := eqToIso (congrArg (fun P : Submodule R M => ModuleCat.of R P) h.symm)
+  let T := tilde.functor R
+  have hT := T.preservesFiniteLimits_of_preservesHomology
+  exact T.mapIso (e ≪≫ (ModuleCat.imageIsoRange f).symm) ≪≫ (PreservesImage.iso T f).symm
+
+end IdealAction
 
 end ProjectSinthome.EGAI.AssociatedSheaf

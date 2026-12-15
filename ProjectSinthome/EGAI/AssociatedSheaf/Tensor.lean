@@ -52,6 +52,7 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] [Module.FinitePresentation R M]
 
 /-- Localization of Hom with finitely presented source gives the Hom of the localizations. -/
+@[expose]
 noncomputable def localizedHomComparison (S : Submonoid R) :
     LocalizedModule S (M →ₗ[R] N) ≃ₗ[Localization S]
       (LocalizedModule S M →ₗ[Localization S] LocalizedModule S N) :=

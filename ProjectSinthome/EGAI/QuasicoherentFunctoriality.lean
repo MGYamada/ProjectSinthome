@@ -135,6 +135,52 @@ theorem homBaseChange_tmul
 
 end HomBaseChange
 
+section SheafHomBaseChange
+
+variable (M N : ModuleCat R)
+
+local notation "L" => Scheme.Modules.pullback (Spec.map φ)
+local notation "E" => ModuleCat.extendScalars φ.hom
+
+/-- The affine Hom base-change map, using the scalar-extension functor's
+module structures. -/
+noncomputable def affineHomBaseChange :
+    (E).obj (ModuleCat.of R (M →ₗ[R] N)) ⟶ ModuleCat.of S ((E).obj M →ₗ[S] (E).obj N) := by
+  letI : Algebra R S := φ.hom.toAlgebra
+  change ModuleCat.of S (S ⊗[R] (M →ₗ[R] N)) ⟶
+    ModuleCat.of S ((S ⊗[R] M) →ₗ[S] (S ⊗[R] N))
+  exact ModuleCat.ofHom (LinearMap.tensorProduct R S M N)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The Hom base-change map sends each original map to its scalar extension. -/
+theorem affineHomBaseChange_unit (f : M →ₗ[R] N) :
+    affineHomBaseChange φ M N ((1 : S) ⊗ₜ[R, φ.hom] f) = ((E).map (ModuleCat.ofHom f)).hom := by
+  let : Algebra R S := φ.hom.toAlgebra
+  change LinearMap.tensorProduct R S M N ((1 : S) ⊗ₜ[R] f) = LinearMap.baseChange S f
+  simp only [LinearMap.tensorProduct, TensorProduct.AlgebraTensorModule.lift_tmul]
+  exact one_smul S _
+
+/-- The inverse-image comparison on associated Hom modules. -/
+@[expose]
+noncomputable def affineSheafHomBaseChange :
+    (L).obj ((tilde.functor R).obj (ModuleCat.of (R : Type u)
+      ((M : Type u) →ₗ[(R : Type u)] (N : Type u)))) ⟶
+      (tilde.functor S).obj (ModuleCat.of (S : Type u)
+        (((E).obj M : Type u) →ₗ[(S : Type u)] ((E).obj N : Type u))) :=
+  (tildePullbackIso φ).hom.app _ ≫ (tilde.functor S).map (affineHomBaseChange φ M N)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- After the canonical affine identifications, the image of an original global
+module map induces the inverse image of its associated sheaf map. -/
+theorem affineSheafHomBaseChange_global (f : M →ₗ[R] N) :
+    ((L).map ((tilde.functor R).map (ModuleCat.ofHom f))) ≫ (tildePullbackIso φ).hom.app N =
+      (tildePullbackIso φ).hom.app M ≫ (tilde.functor S).map
+        (ModuleCat.ofHom (affineHomBaseChange φ M N ((1 : S) ⊗ₜ[R, φ.hom] f))) := by
+  rw [affineHomBaseChange_unit]
+  exact (tildePullbackIso φ).hom.naturality (ModuleCat.ofHom f)
+
+end SheafHomBaseChange
+
 section ExtensionQuotient
 
 variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
@@ -179,6 +225,74 @@ noncomputable def moduleQuotientBaseChange (I : Ideal R) :
       simpa using (extendedIdeal_smul_eq_restrict (R := R) (S := S) (M := M) I).symm)
 
 end ExtendedIdealAction
+
+set_option backward.isDefEq.respectTransparency false in
+private noncomputable def extendedSelfIso :
+    (ModuleCat.extendScalars φ.hom).obj (ModuleCat.of R R) ≅ ModuleCat.of S S := by
+  let _ := φ.hom.toAlgebra
+  exact (TensorProduct.AlgebraTensorModule.rid R S S).toModuleIso
+
+set_option backward.isDefEq.respectTransparency false in
+private noncomputable def extendedQuotientIso (I : Ideal R) :
+    (ModuleCat.extendScalars φ.hom).obj (ModuleCat.of R (R ⧸ I)) ≅
+      ModuleCat.of S (S ⧸ I.map φ.hom) := by
+  let _ := φ.hom.toAlgebra
+  exact (affineQuotientBaseChange (S := S) I).symm.toLinearEquiv.toModuleIso
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem extendedQuotientIso_comm (I : Ideal R) :
+    (ModuleCat.extendScalars φ.hom).map (ModuleCat.ofHom (Ideal.Quotient.mkₐ R I).toLinearMap) ≫
+        (extendedQuotientIso φ I).hom =
+      (extendedSelfIso φ).hom ≫
+        ModuleCat.ofHom (Ideal.Quotient.mkₐ S (I.map φ.hom)).toLinearMap := by
+  let _ := φ.hom.toAlgebra
+  apply ModuleCat.ExtendScalars.hom_ext
+  intro r
+  change (affineQuotientBaseChange (S := S) I).symm
+      ((1 : S) ⊗ₜ[R] Ideal.Quotient.mk I r) = Ideal.Quotient.mk (I.map φ.hom) (φ r * 1)
+  exact Algebra.TensorProduct.quotIdealMapEquivTensorQuot_symm_tmul (B := S) I (1 : S) r
+
+/-- The inverse image of the structure module, in the associated-module presentation. -/
+noncomputable def pullbackTildeSelfIso :
+    (Scheme.Modules.pullback (Spec.map φ)).obj (tilde (ModuleCat.of R R)) ≅
+      tilde (ModuleCat.of S S) :=
+  (tildePullbackIso φ).app (ModuleCat.of R R) ≪≫
+    (tilde.functor S).mapIso (extendedSelfIso φ)
+
+/-- The inverse image of the module associated to an affine quotient is canonically
+the module associated to the quotient by the extended ideal. -/
+noncomputable def pullbackTildeQuotientIso (I : Ideal R) :
+    (Scheme.Modules.pullback (Spec.map φ)).obj (tilde (ModuleCat.of R (R ⧸ I))) ≅
+      tilde (ModuleCat.of S (S ⧸ I.map φ.hom)) :=
+  (tildePullbackIso φ).app (ModuleCat.of R (R ⧸ I)) ≪≫
+    (tilde.functor S).mapIso (extendedQuotientIso φ I)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The quotient comparison commutes with the quotient map from the structure module. -/
+theorem pullbackTildeQuotientIso_comm (I : Ideal R) :
+    (Scheme.Modules.pullback (Spec.map φ)).map
+      (tilde.map (ModuleCat.ofHom (Ideal.Quotient.mkₐ R I).toLinearMap)) ≫
+        (pullbackTildeQuotientIso φ I).hom =
+      (pullbackTildeSelfIso φ).hom ≫
+        tilde.map (ModuleCat.ofHom (Ideal.Quotient.mkₐ S (I.map φ.hom)).toLinearMap) := by
+  let q := ModuleCat.ofHom (Ideal.Quotient.mkₐ R I).toLinearMap
+  let p := ModuleCat.ofHom (Ideal.Quotient.mkₐ S (I.map φ.hom)).toLinearMap
+  let F := tilde.functor S
+  let G := tilde.functor R ⋙ Scheme.Modules.pullback (Spec.map φ)
+  let H := ModuleCat.extendScalars φ.hom
+  let α := (tildePullbackIso φ).hom
+  change G.map q ≫ α.app _ ≫ F.map (extendedQuotientIso φ I).hom =
+    (α.app _ ≫ F.map (extendedSelfIso φ).hom) ≫ F.map p
+  calc
+    _ = (G.map q ≫ α.app _) ≫ F.map (extendedQuotientIso φ I).hom :=
+      (Category.assoc _ _ _).symm
+    _ = (α.app _ ≫ (H ⋙ F).map q) ≫ F.map (extendedQuotientIso φ I).hom :=
+      congrArg (fun k => k ≫ F.map (extendedQuotientIso φ I).hom) (α.naturality q)
+    _ = α.app _ ≫ F.map (H.map q ≫ (extendedQuotientIso φ I).hom) := by
+      rw [Category.assoc, Functor.comp_map, F.map_comp]
+    _ = α.app _ ≫ F.map ((extendedSelfIso φ).hom ≫ p) :=
+      congrArg (fun k => α.app _ ≫ F.map k) (extendedQuotientIso_comm φ I)
+    _ = _ := by rw [F.map_comp, Category.assoc]
 
 section LocalizationStructureSheaf
 
@@ -239,5 +353,103 @@ noncomputable def localizationStructureSheafIso :
   exact (TopCat.Sheaf.pullbackIso CommRingCat (j).base).app A ≪≫ @asIso _ _ _ _ k hIso
 
 end LocalizationStructureSheaf
+
+section AdjunctionComparison
+
+local notation "ΓR" => (moduleSpecΓFunctor (R := R))
+local notation "ΓS" => (moduleSpecΓFunctor (R := S))
+local notation "L" => Scheme.Modules.pullback (Spec.map φ)
+local notation "P" => Scheme.Modules.pushforward (Spec.map φ)
+local notation "adj" => Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)
+local notation "ex" => ModuleCat.extendRestrictScalarsAdj φ.hom
+local notation "res" => ModuleCat.restrictScalars φ.hom
+local notation "ν" => globalSectionsPushforwardNatIso φ
+local notation "α" => tildePullbackIso φ
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine pullback comparison intertwines the two units on global sections. -/
+theorem tildePullbackIso_unit (M : ModuleCat R) :
+    (tilde.adjunction (R := R)).unit.app M ≫
+      (ΓR).map ((adj).unit.app (tilde M)) ≫ (ν).hom.app ((L).obj (tilde M)) ≫
+      (ΓS ⋙ res).map ((α).hom.app M) =
+    (ex).unit.app M ≫ (res).map ((tilde.adjunction (R := S)).unit.app
+      ((ModuleCat.extendScalars φ.hom).obj M)) := by
+  let a := (tilde.adjunction (R := R)).comp adj
+  let b := (ex).comp (tilde.adjunction (R := S))
+  have h := Adjunction.unit_leftAdjointUniq_hom_app (a.ofNatIsoRight ν) b M
+  simpa only [a, b, Adjunction.ofNatIsoRight_unit, Adjunction.comp_unit_app, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.comp_obj, Category.assoc, tildePullbackIso] using! h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine pullback comparison intertwines the counits after the comparison
+between global sections of a direct image and restriction of scalars. -/
+theorem tildePullbackIso_counit (F : (Spec S).Modules) :
+    (α).hom.app ((ΓS ⋙ res).obj F) ≫
+      (tilde.functor S).map ((ex).counit.app ((ΓS).obj F)) ≫
+      (tilde.adjunction (R := S)).counit.app F =
+    (tilde.functor R ⋙ L).map ((ν).inv.app F) ≫
+      (L).map ((tilde.adjunction (R := R)).counit.app ((P).obj F)) ≫ (adj).counit.app F := by
+  let a := (tilde.adjunction (R := R)).comp adj
+  let b := (ex).comp (tilde.adjunction (R := S))
+  have h := Adjunction.leftAdjointUniq_hom_app_counit (a.ofNatIsoRight ν) b F
+  simpa only [a, b, Adjunction.ofNatIsoRight_counit, Adjunction.comp_counit_app, NatTrans.comp_app,
+    Functor.whiskerRight_app, Functor.comp_obj, Category.assoc, tildePullbackIso] using! h
+
+
+/-- Global sections on the inverse image of an associated sheaf are the
+extension of scalars of the original module. -/
+noncomputable def globalSectionsTildePullbackIso (M : ModuleCat R) :
+    (ΓS).obj ((L).obj (tilde M)) ≅ (ModuleCat.extendScalars φ.hom).obj M :=
+  (ΓS).mapIso ((α).app M) ≪≫
+    (tilde.toTildeΓNatIso.app ((ModuleCat.extendScalars φ.hom).obj M)).symm
+
+/-- The section map of the pullback, starting with sections induced by elements
+of the original module and keeping the target's restricted scalar action. -/
+noncomputable def pullbackSectionMap (M : ModuleCat R) :
+    M ⟶ (res).obj ((ΓS).obj ((L).obj (tilde M))) :=
+  (tilde.adjunction (R := R)).unit.app M ≫
+    (ΓR).map ((adj).unit.app (tilde M)) ≫ (ν).hom.app ((L).obj (tilde M))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Under the affine section identifications, the original section m maps to 1 ⊗ m. -/
+theorem globalSectionsTildePullbackIso_map (M : ModuleCat R) :
+    pullbackSectionMap φ M ≫
+      (res).map (globalSectionsTildePullbackIso φ M).hom =
+        (ex).unit.app M := by
+  have H := tildePullbackIso_unit φ M
+  let d := ((tilde.toTildeΓNatIso (R := S)).app
+    ((ModuleCat.extendScalars φ.hom).obj M))
+  have hd : (tilde.adjunction (R := S)).unit.app
+      ((ModuleCat.extendScalars φ.hom).obj M) = d.hom := rfl
+  have hc : pullbackSectionMap φ M ≫
+      (ΓS ⋙ res).map ((α).hom.app M) = (ex).unit.app M ≫ (res).map d.hom := by
+    simpa only [pullbackSectionMap, Category.assoc, hd] using! H
+  change pullbackSectionMap φ M ≫
+    (res).map ((ΓS).map ((α).hom.app M) ≫ d.inv) = _
+  rw [Functor.map_comp, ← Category.assoc, ← Functor.comp_map, hc, Category.assoc,
+    ← Functor.map_comp, Iso.hom_inv_id, (res).map_id]
+  exact Category.comp_id _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- EGA I.1.6.6. The images of the original sections generate the module of
+global sections on the pullback over the target ring. -/
+theorem span_pullbackSectionMap (M : ModuleCat R) :
+    let Q := (ΓS).obj ((L).obj (tilde M))
+    Submodule.span S (Set.range (fun m : M => (pullbackSectionMap φ M m : Q))) = ⊤ := by
+  dsimp only
+  let Q := (ΓS).obj ((L).obj (tilde M))
+  let a : M → Q := fun m => pullbackSectionMap φ M m
+  let e := (globalSectionsTildePullbackIso φ M).toLinearEquiv
+  have h : e ∘ a = fun m : M => (1 : S) ⊗ₜ[R,φ.hom] m := by
+    funext m
+    exact congrArg (fun k => k.hom m) (globalSectionsTildePullbackIso_map φ M)
+  change Submodule.span S (Set.range a) = ⊤
+  apply (Submodule.map_eq_top_iff (e := e)).mp
+  rw [Submodule.map_span]
+  change Submodule.span S (e '' Set.range a) = ⊤
+  rw [← Set.range_comp, h]
+  exact span_extension_unit φ M
+
+end AdjunctionComparison
 
 end ProjectSinthome.EGAI.QuasicoherentFunctoriality

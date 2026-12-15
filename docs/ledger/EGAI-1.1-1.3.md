@@ -52,22 +52,22 @@ Lean v4.35.0、mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`。フランス
 | --- | --- | --- | --- |
 | I.1.3.1 | 84 | 分母集合の飽和により局所化の普遍性は変わらない。環には `IsLocalization.saturation_iff`、加群には `isLocalizedModule_saturation`。 | 照合済み |
 | I.1.3.2 | 84 | 基本開集合の包含に関する六つの同値条件。`basicOpen_le_tfae`。 | 照合済み。条件 (a)(b) の飽和と包含の向きを画像で確認。 |
-| I.1.3.3 | 84–85 | 基本開集合の包含に沿う局所化写像、合成、点での帰納極限。`basicOpenLocalizationMap` と `basicOpenLocalizationMap_comp`。 | 一部。一般の点での局所化をこの系の帰納極限として与える比較は未着手。 |
+| I.1.3.3 | 84–85 | 基本開集合の包含に沿う局所化写像、合成、点での帰納極限。`basicOpenLocalizationMap` と `basicOpenLocalizationMap_comp`。 | 照合済み。加群の帰納極限は `basicNeighborhoodCoconeIsColimit`、環の帰納極限は `basicNeighborhoodRingCoconeIsColimit`。いずれも基本開近傍から点での局所化に至る標準写像を使う。 |
 | I.1.3.4 | 85 | 構造層と付随層は `Spec.structureSheaf` と `tilde`。基本開集合上での局所化と制限の整合は `basicOpenSectionsIso_restrict`。茎の局所化は `StructureSheaf.stalkIso` と `moduleStalkIso`。 | 照合済み。`basicOpenSectionsIso_germ` が式 (1.3.4.1) の芽と局所化写像の一致を示し、`basicOpenSectionsIso_evaluate` が評価との一致を示す。 |
-| I.1.3.5 | 85 | `tilde.functor` の完全性は `tilde_preservesHomology`。切断上で写像が局所化した加群写像に一致することから単射の保存を示し、左随伴性による余核の保存と組み合わせる。 | 一部。茎に誘導される写像と台の一致の個別照合が残る。 |
-| I.1.3.6 | 86 | `D(f)` と `Spec(A_f)` の同定は `AlgebraicGeometry.basicOpenIsoSpecAway`。 | 照合済み。`restrictTildeAwayIso` が局所化した加群の付随層を `M̃` の制限と比較する。 |
+| I.1.3.5 | 85 | `tilde.functor` の完全性は `tilde_preservesHomology`。切断上で写像が局所化した加群写像に一致することから単射の保存を示し、左随伴性による余核の保存と組み合わせる。 | 照合済み。基本開集合と茎での写像は `basicOpenSectionsIso_natural` と `moduleStalkIso_natural`、台の一致は `tilde_stalk_nontrivial_iff_mem_support`。 |
+| I.1.3.6 | 86 | `D(f)` と `Spec(A_f)` の同定は `AlgebraicGeometry.basicOpenIsoSpecAway`。 | 照合済み。`restrictTildeAwayIso` が局所化した加群の付随層を `M̃` の制限と比較する。射に対する自然性は `restrictTildeAwayIso_naturality`。 |
 | I.1.3.7 | 86–87 | `M_f ≃ Γ(D(f), M̃)` は `basicOpenSectionsIso`、分数の像は `basicOpenSectionsIso_mk`。構造層の環同型は `structureSheafBasicOpenIso`、大域切断は `AlgebraicGeometry.tilde.isoTop`。 | 照合済み。`basicOpenSectionsLinearIso` は構造層の切断環上の線形同型。 |
 | I.1.3.8 | 87 | 付随層関手の充満忠実性は `AlgebraicGeometry.tilde.fullyFaithfulFunctor`。零対象との同値は `isZero_tilde_iff`。 | 照合済み |
 | I.1.3.9 | 87–88 | `tildeKernelIso`、`tildeImageIso`、`tildeCokernelIso` は標準的な随伴・完全関手の比較。`tilde.adjunction` は帰納極限と直和を含む余極限の保存を与える。 | 照合済み。`mono_tilde_map_iff`、`epi_tilde_map_iff`、`isIso_tilde_map_iff` が単射・全射・同型を特徴づける。有限生成の対応は `moduleFinite_iff_tilde_finite_generatingSections`。 |
 | I.1.3.10 | 88 | `ModuleCat.subobjectModule` で部分加群を部分対象として扱える。和と共通部分の保存は `tildeSubobject_sup` と `tildeSubobject_inf`、包含の反映は `tildeSubobject_le_iff`。 | 照合済み |
 | I.1.3.11 | 88 | 付随層の本質像での大域切断の完全性は `globalSections_exact_iff_of_essImage`。 | 照合済み |
-| I.1.3.12 | 88–89 | 加群側のテンソル積は `localizedTensorComparisonOverLocalization` とその純テンソル上の式。有限表示の加群の Hom は `localizedHomComparison`。 | 一部。層のテンソル積、および第一変数が有限表示の場合の内部 Hom との整合が残る。 |
-| I.1.3.13 | 89–90 | 可換代数とその加群、有限生成性、テンソル積・内部 Hom、イデアルと次数付き構造。 | 未着手。 |
-| I.1.3.14 | 90 | 付随層が部分加群で生成される部分代数を保存する。 | 未着手。 |
+| I.1.3.12 | 88–89 | 加群側のテンソル積は `localizedTensorComparisonOverLocalization` とその純テンソル上の式。有限表示の加群の Hom は `localizedHomComparison`。 | 照合済み。(i) の層化は `tildeSheafTensorIso`、純テンソル上の標準写像は `rawOpenTensorModuleCatApp_tmul`。(ii) は有限表示のもとで `basicOpenTildeHomSectionsEquiv` により基本開集合の切断と実際の制限層間の射を比較する。`basicOpenTildeHomSectionsEquiv_naturality` が制限との整合を示し、`internalHomSheafIso` で開基から層全体に延長する。 |
+| I.1.3.13 | 89–90 | 可換代数の付随環層とその切断は `affineAlgebraSheaf` と `affineAlgebraBasicOpenIso`。加群の付随層は `affineAlgebraModuleFunctor`、構造層上での標準比較は `affineAlgebraModuleRestrictScalarsIso`。 | 照合済み。代数の作用を保った付随層関手は `affineAlgebraModuleFunctor_preservesHomology` により完全。有限型性は `affineAlgebraModuleFunctor_isFiniteType_iff`、テンソル積は `affineAlgebraSheafTensorIso`、イデアルの作用の像は `affineAlgebraSheafIdealActionImageIso`。次数付き加群の直和は `tildeSummandCofanIsColimit`、基本開集合上の積と作用の次数は `localizedGradedAlgebra` と `localized_graded_smul`。内部 Hom の基本開集合上の比較は `affineAlgebraBasicHomSectionsEquiv`、逆像の基本開集合と制限写像を通した比較は `affineAlgebraInternalHomBasisIso`、局所化の可換図式は `affineAlgebraAwayTransition_square`、層としての比較は `affineAlgebraInternalHomIso`。 |
+| I.1.3.14 | 90 | 付随層が部分加群で生成される部分代数を保存する。 | 照合済み。`affineAdjoinSheafMap_mono` は付随代数層が部分層として入ることを示し、`affineAdjoinSheafMap_basicOpen_range_span` は基本開集合での像を元の部分加群の局所化が生成する代数と同定する。 |
 
 ## 検証
 
-2026-12-11 に `lake build --wfail` が成功しました。推移的な公理監査では、実装モジュールに含まれる 233 宣言と、台帳で参照する mathlib の 72 宣言を検査しました。依存する公理は `propext`、`Classical.choice`、`Quot.sound` の範囲内でした。
+2026-12-15 に `lake build --wfail` の 3,252 ジョブが成功しました。推移的な公理監査では、§1 の実装モジュールに含まれる 1,183 宣言と、台帳で参照する mathlib の 88 宣言を検査しました。依存する公理は `propext`、`Classical.choice`、`Quot.sound` の範囲内でした。
 
 初稿との主な差分は、I.1.1.15 の Jacobson 根基、I.1.2.2.2 の基本開集合と I.1.2.2.3 の閉包、I.1.3.2 の飽和の包含方向を原典画像で確定したことです。I.1.3.7 では mathlib の付随層 `tilde` に切り替え、局所化の普遍性から標準同型を作り、分数の像と制限写像への両立を検査しました。
 

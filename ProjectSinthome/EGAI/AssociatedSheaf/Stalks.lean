@@ -1,8 +1,9 @@
 module
 
 public import ProjectSinthome.EGAI.AssociatedSheaf
+public import Mathlib.RingTheory.Support
 
-/-! Evaluation on basic opens and stalk localization in EGA I.1.3.4. -/
+/-! Evaluation on basic opens, stalk localization, and support in EGA I.1.3.4–5. -/
 
 public section
 
@@ -113,5 +114,79 @@ theorem basicOpenSectionsIso_germ (f : R) (x : PrimeSpectrum.Top R)
       exact (moduleStalkIso_mk M x m).symm
   change germLinearMap M U x hx (basicOpenSectionsIso M f z) = _
   exact DFunLike.congr_fun he z
+
+section Naturality
+
+variable {R : CommRingCat.{u}} {M N : ModuleCat R}
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The identification of basic-open sections with localizations commutes with a
+map of modules. -/
+theorem basicOpenSectionsIso_natural (a : M ⟶ N) (f : R)
+    (z : LocalizedModule.Away (f : R) M) :
+    (tilde.map a).val.app (op (PrimeSpectrum.basicOpen f)) (basicOpenSectionsIso M f z) =
+      basicOpenSectionsIso N f (IsLocalizedModule.map (Submonoid.powers (f : R))
+        (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) a.hom z) := by
+  let U := PrimeSpectrum.basicOpen (f : R)
+  let aU := ((modulesSpecToSheaf.map (tilde.map a)).hom.app (op U)).hom
+  let S := Submonoid.powers (f : R)
+  let ℓ := IsLocalizedModule.map S (LocalizedModule.mkLinearMap S M)
+    (LocalizedModule.mkLinearMap S N) a.hom
+  have he : aU.comp (basicOpenSectionsIso M f).toLinearMap =
+      (basicOpenSectionsIso N f).toLinearMap.comp ℓ := by
+    apply IsLocalizedModule.ext S (LocalizedModule.mkLinearMap S M)
+    · exact IsLocalizedModule.map_units (tilde.toOpen N U).hom
+    · apply LinearMap.ext
+      intro m
+      change aU (basicOpenSectionsIso M f (LocalizedModule.mk m (1 : S))) =
+        basicOpenSectionsIso N f (ℓ (LocalizedModule.mkLinearMap S M m))
+      rw [basicOpenSectionsIso_mk_one, show ℓ (LocalizedModule.mkLinearMap S M m) =
+        LocalizedModule.mk (a.hom m) (1 : S) from IsLocalizedModule.map_apply S _ _ a.hom m,
+        basicOpenSectionsIso_mk_one]
+      exact congrArg (fun k : M ⟶ _ => k.hom m) (tilde.toOpen_map_app a U)
+  exact DFunLike.congr_fun he z
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem germ_fraction (M : ModuleCat R) (x : PrimeSpectrum.Top R)
+    (m : M) (s : x.asIdeal.primeCompl) :
+    let U := PrimeSpectrum.basicOpen (s : R)
+    let d : Submonoid.powers (s : R) := ⟨s, ⟨1, pow_one _⟩⟩
+    TopCat.Presheaf.germ (tilde M).presheaf U x s.2
+      (basicOpenSectionsIso M (s : R) (LocalizedModule.mk m d)) =
+        moduleStalkIso M x (LocalizedModule.mk m s) := by
+  dsimp only
+  rw [basicOpenSectionsIso_germ M (s : R) x s.2]
+  congr 1
+  unfold LocalizedModule.liftOfLE
+  rw [IsLocalizedModule.mk_eq_mk', IsLocalizedModule.liftOfLE_mk', ← IsLocalizedModule.mk_eq_mk']
+
+set_option backward.isDefEq.respectTransparency false in
+/-- EGA I.1.3.5. The map on stalks induced by a module homomorphism is
+the canonical localized module map. -/
+theorem moduleStalkIso_natural (a : M ⟶ N) (x : PrimeSpectrum.Top R)
+    (z : LocalizedModule x.asIdeal.primeCompl M) :
+    (TopCat.Presheaf.stalkFunctor _ x).map (Scheme.Modules.toPresheaf (Spec R) |>.map (tilde.map a))
+      (moduleStalkIso M x z) =
+      moduleStalkIso N x (IsLocalizedModule.map x.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) a.hom z) := by
+  induction z using LocalizedModule.induction_on with
+  | _ m s =>
+    rw [← germ_fraction M x m s]
+    erw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
+    change TopCat.Presheaf.germ (tilde N).presheaf _ x s.2
+      ((tilde.map a).val.app _ (basicOpenSectionsIso M (s : R) (LocalizedModule.mk m _))) = _
+    rw [basicOpenSectionsIso_natural]
+    simp only [IsLocalizedModule.mk_eq_mk', IsLocalizedModule.map_mk']
+    simp only [← IsLocalizedModule.mk_eq_mk']
+    exact germ_fraction N x (a.hom m) s
+
+/-- The support of an associated sheaf, defined by its nonzero stalks, is
+the support of the module. -/
+theorem tilde_stalk_nontrivial_iff_mem_support (x : PrimeSpectrum.Top R) :
+    Nontrivial ↑((tilde M).presheaf.stalk x) ↔ x ∈ Module.support R M := by
+  rw [Module.mem_support_iff, ← not_subsingleton_iff_nontrivial, ← not_subsingleton_iff_nontrivial]
+  exact not_congr ((moduleStalkIso M x).toEquiv.subsingleton_congr.symm)
+
+end Naturality
 
 end ProjectSinthome.EGAI.AssociatedSheaf

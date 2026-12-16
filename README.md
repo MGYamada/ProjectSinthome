@@ -18,6 +18,12 @@ Chapter I, §1 of the 1960 edition of EGA I is formalized. The two ledgers recor
 
 On December 15, 2026, `lake build --wfail` passed all 3,252 build jobs. The transitive axiom audit covered 1,183 project declarations and 88 cited mathlib declarations. All axiom dependencies lie within `propext`, `Classical.choice`, and `Quot.sound`. [Verification record](docs/ledger/EGAI-1.1-1.3.md#検証)
 
+### Further results in Chapter I
+
+- [I.2.1 — Preschemes](docs/ledger/EGAI-2.1.md) covers the affine open basis, generic points, open subschemes and local integrality.
+- [I.2.2 — Morphisms](docs/ledger/EGAI-2.2.md) covers selected results through I.2.2.8. The module correspondence in I.2.2.5 uses an explicit target `Spec A`.
+- [I.3.2.6 — Fibre products](docs/ledger/EGAI-3.2.6.md) covers existence, restriction to pairs of opens and the criterion for testing the product on open covers of both factors.
+
 ## Terminology
 
 We use mathlib’s `Scheme` for EGA I’s *préschéma* and a separated scheme for its *schéma*. Absolute separatedness is `X.IsSeparated`. For a scheme over `S`, separatedness over the base is `IsSeparated f` for the structure morphism `f : X ⟶ S`. [mathlib’s definitions of separatedness](https://leanprover-community.github.io/mathlib4_docs/Mathlib/AlgebraicGeometry/Morphisms/Separated.html)

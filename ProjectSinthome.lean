@@ -29,3 +29,6 @@ public import ProjectSinthome.EGAI.AffineAlgebraPullback
 public import ProjectSinthome.EGAI.AffineAlgebraModulePullback
 public import ProjectSinthome.EGAI.PullbackImages
 public import ProjectSinthome.EGAI.AffineMorphisms
+public import ProjectSinthome.EGAI.Prescheme
+public import ProjectSinthome.EGAI.PreschemeMorphisms
+public import ProjectSinthome.EGAI.FibreProducts
